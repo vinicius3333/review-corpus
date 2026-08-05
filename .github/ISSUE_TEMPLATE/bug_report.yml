@@ -1,0 +1,62 @@
+name: Bug report
+description: A script fails, crashes, or produces the wrong shape of output
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For rules that are wrong rather than scripts that are broken, use **Mined rule quality** instead.
+        Never paste corpus dumps — a few lines that show the problem is enough.
+
+  - type: input
+    id: stage
+    attributes:
+      label: Which stage
+      description: mine.mjs, analyze.mjs, synthesize.mjs, verify.mjs, or the skill
+      placeholder: synthesize.mjs
+    validations:
+      required: true
+
+  - type: textarea
+    id: command
+    attributes:
+      label: Command you ran
+      render: shell
+      placeholder: node scripts/synthesize.mjs --repo owner/name --provider codex
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and what happened
+    validations:
+      required: true
+
+  - type: textarea
+    id: output
+    attributes:
+      label: Output or error
+      description: Terminal output. Trim it to the relevant part.
+      render: shell
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Node version, OS, gh version, and the agent CLI plus model if the stage uses one
+      placeholder: Node 22.16.0, macOS 15, gh 2.96.0, claude (sonnet)
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before filing
+      options:
+        - label: "`gh auth status` succeeds and I can read the repository I am mining"
+          required: true
+        - label: I am on the latest default branch
+          required: true

@@ -1,0 +1,64 @@
+name: Mined rule quality
+description: A rule is unfounded, a citation is wrong, or the themes came out useless
+labels: ["rule-quality"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        These are the most valuable bugs this project gets. A rule that cannot be traced to a real
+        comment breaks the project's core promise.
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What went wrong
+      options:
+        - Citation does not exist in the comment it points at
+        - Quote blends two different comments
+        - Rule is a platitude with no mechanism
+        - Duplicate rules that should have merged
+        - One theme swallowed everything
+        - Real recurring feedback was missed entirely
+        - Something else
+    validations:
+      required: true
+
+  - type: input
+    id: corpus
+    attributes:
+      label: Repository and window
+      placeholder: owner/name, --since 2025-08-01, --state merged
+    validations:
+      required: true
+
+  - type: input
+    id: provider
+    attributes:
+      label: Provider, model, and mode
+      placeholder: claude, sonnet, chunks
+    validations:
+      required: true
+
+  - type: textarea
+    id: rule
+    attributes:
+      label: The rule as it came out
+      description: Copy the entry from report/rules.md, including its citation lines.
+      render: markdown
+    validations:
+      required: true
+
+  - type: textarea
+    id: truth
+    attributes:
+      label: What the comment actually says
+      description: The real comment text or its URL, so the gap is checkable.
+    validations:
+      required: true
+
+  - type: input
+    id: verification
+    attributes:
+      label: verify.mjs numbers
+      description: The line it printed for this corpus
+      placeholder: 59 checked / 53 verified (89.8%) / 34 rules fully backed

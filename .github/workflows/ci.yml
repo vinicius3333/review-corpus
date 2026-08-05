@@ -1,0 +1,57 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Parse every script
+        run: |
+          for file in scripts/*.mjs scripts/lib/*.mjs; do
+            node --check "$file"
+          done
+
+      - name: Every script prints usage
+        run: |
+          for file in scripts/*.mjs; do
+            node "$file" --help > /dev/null
+          done
+
+      - name: Reject a malformed --repo
+        run: |
+          for file in scripts/*.mjs; do
+            if node "$file" --repo not-a-repo > /dev/null 2>&1; then
+              echo "$file accepted an invalid --repo"
+              exit 1
+            fi
+          done
+
+      - name: Theme taxonomy compiles
+        run: |
+          node --input-type=module -e '
+            import { loadThemes, classify } from "./scripts/lib/themes.mjs";
+            const themes = loadThemes("config/themes.json");
+            if (themes.length === 0) throw new Error("no themes loaded");
+            classify("we should scope this query by tenant id", themes);
+            console.log(`${themes.length} themes compiled`);
+          '
+
+      - name: No corpus data committed
+        run: |
+          if git ls-files | grep -E '^data/'; then
+            echo "corpus data must not be committed"
+            exit 1
+          fi

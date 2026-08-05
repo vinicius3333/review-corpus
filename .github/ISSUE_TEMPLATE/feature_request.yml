@@ -1,0 +1,49 @@
+name: Feature or improvement
+description: Propose a change to the pipeline, the taxonomy, an adapter, or the skill
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What does the current pipeline fail to do, on a real corpus?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you propose
+      description: Name the stage or file it touches.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - mine (GitHub fetching)
+        - analyze (scoring, ranking, batching)
+        - synthesize (prompts, clustering)
+        - verify (citation checking)
+        - provider adapter
+        - theme taxonomy
+        - the skill and its references
+        - docs
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence from a real run
+      description: Numbers or output that show the gap. Proposals grounded in a real corpus land faster.
+
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Fits the project's constraints
+      options:
+        - label: Needs no new runtime dependency, or the proposal explains why one is worth it
+        - label: Needs no API key of its own beyond an already-authenticated CLI
