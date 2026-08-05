@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Check every quote in rules.json against the mined corpus.
-// A rule you cannot quote is a rule you cannot cite — this is the gate that keeps the skill honest.
+// A rule you cannot quote is a rule you cannot cite. This gate keeps the skill honest.
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -153,7 +153,7 @@ process.stdout.write(
 );
 
 if (failures.length > 0) {
-  process.stdout.write(`\n${failures.length} problem(s) — drop or re-source these rules:\n`);
+  process.stdout.write(`\n${failures.length} problem(s), drop or re-source these rules:\n`);
   for (const failure of failures.slice(0, 40)) {
     process.stdout.write(
       `  [${failure.status}] ${failure.theme} · ${failure.rule}\n` +

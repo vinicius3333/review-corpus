@@ -17,16 +17,16 @@ verify.mjs     rules   →  pass/fail per quote against raw/
 | `--since YYYY-MM-DD` | stop once PRs get older than this (default: 12 months ago) |
 | `--max-prs n` | hard cap (default 5000) |
 | `--page-size n` | PRs per GraphQL page, 1–50 (default 20) |
-| `--state all\|merged\|open\|closed` | `merged` gives the cleanest signal: feedback that was acted on |
+| `--state all\|merged\|open\|closed` | `merged` gives the cleanest signal: feedback someone acted on |
 | `--resume` | continue from the saved cursor |
 | `--data-dir path` | corpus root (default `data`) |
 
-One GraphQL call per page pulls reviews, review threads, and PR-thread comments together. Bots are
-detected by login shape and account type, counted, and kept out of the human totals.
+One GraphQL call per page pulls reviews, review threads, and PR-thread comments together. The script
+detects bots by login shape and account type, counts them, and keeps them out of the human totals.
 
-`PRs with truncated pages` in the output means a PR had more reviews or threads than one page holds.
-A handful is noise. Many, and you are mining a repo with enormous threads — lower `--page-size` and
-raise the inner page sizes in the query.
+`PRs with truncated pages` in the output means a PR carried more reviews or threads than one page holds.
+A handful is noise. Many of them, and you are mining a repo with enormous threads: lower `--page-size`
+and raise the inner page sizes in the query.
 
 ## analyze.mjs
 
@@ -38,19 +38,19 @@ raise the inner page sizes in the query.
 | `--min-score n` | minimum quote score to keep a comment (default 3) |
 | `--exclude logins` | drop specific logins on top of bot detection |
 
-Comments are scored for whether they carry a rule at all: prescriptive phrasing, imperative openings,
-questions, named symbols, suggestion blocks, sane length. Acknowledgements ("done", "lgtm", emoji) are
-counted and dropped. Selection then round-robins across authors, so one prolific reviewer cannot crowd
-out the rest of the team.
+The script scores each comment for whether it carries a rule at all: prescriptive phrasing, imperative
+openings, questions, named symbols, suggestion blocks, sane length. It counts acknowledgements ("done",
+"lgtm", emoji) and drops them. Selection then round-robins across authors, so one prolific reviewer
+cannot crowd out the rest of the team.
 
 Two batch families come out, both carrying the same stable comment ids:
 
-- `batches/chunks/` — every candidate, taxonomy-free. The model names the themes. **Default.**
-- `batches/themes/` — pre-sharded by the keyword taxonomy. Useful when you have tuned
+- `batches/chunks/`: every candidate, taxonomy-free. The model names the themes. **Default.**
+- `batches/themes/`: pre-sharded by the keyword taxonomy. Useful once you have tuned
   `config/themes.json` for the stack and want one focused pass per theme.
 
-A large `Unclassified` bucket is a taxonomy gap, not a corpus problem — in `chunks` mode it costs
-nothing, because classification is the model's job.
+A large `Unclassified` bucket points at a taxonomy gap, not a corpus problem. In `chunks` mode it costs
+nothing, because the model handles classification.
 
 ## synthesize.mjs
 
@@ -65,16 +65,16 @@ nothing, because classification is the model's job.
 | `--no-merge` | skip clustering |
 | `--dry-run` | write prompts to `report/prompts/` and stop |
 
-Pass 1 extracts rules per batch, in parallel, and caches each result — a failed batch is cheap to
-retry. Pass 2 clusters rules across batches by moving **ids only**: the merge model never retypes a
-quote, so it cannot corrupt one. Any rule the merge forgets survives as its own group; nothing is
-silently dropped.
+Pass 1 extracts rules per batch, in parallel, and caches each result, so retrying a failed batch is
+cheap. Pass 2 clusters rules across batches by moving **ids only**: the merge model never retypes a
+quote, so it cannot corrupt one. Any rule the merge forgets survives as its own group, and nothing drops
+silently.
 
 `--provider command` runs `REVIEW_PROVIDER_CMD` as a shell command with the prompt on stdin and the
-answer on stdout — the escape hatch for any other CLI.
+answer on stdout, which covers any other CLI.
 
-Rough cost signal: a 40-comment batch takes 2–4 minutes on a mid-tier model. Prompts are large but
-inputs only; use `--dry-run` to read one before spending on a full run.
+Rough cost signal: a 40-comment batch takes 2 to 4 minutes on a mid-tier model. The prompts are large
+but they are inputs only. Use `--dry-run` to read one before spending on a full run.
 
 ## verify.mjs
 
@@ -83,22 +83,22 @@ inputs only; use `--dry-run` to read one before spending on a full run.
 | `--annotate` | write `verified` flags back into `rules.json` |
 | `--min-ratio 0-1` | exit non-zero below this share (default 0.95) |
 
-Matching is by comment url first, then by PR + author. Quotes may elide with an ellipsis: each fragment
-must appear, in order. Statuses:
+Matching runs by comment url first, then by PR and author. Quotes may elide with an ellipsis, in which
+case each fragment must appear, in order. Statuses:
 
-- `verified` — the quote is really in that comment.
-- `quote-mismatch` — the comment exists, the words do not. Usually two comments blended, or someone's
+- `verified`: the quote sits in that comment.
+- `quote-mismatch`: the comment exists, the words do not. Usually two comments blended, or someone's
   wording smoothed. Drop the rule or re-extract its batch.
-- `no-such-comment` — the citation points at nothing. Always drop.
-- `no-evidence` — a rule with an empty evidence array. Always drop.
+- `no-such-comment`: the citation points at nothing. Always drop.
+- `no-evidence`: a rule with an empty evidence array. Always drop.
 
 ## When something breaks
 
-- **`gh` errors / rate limits** — `graphql()` retries with backoff on rate-limit and 5xx. Run
+- **`gh` errors and rate limits.** `graphql()` retries with backoff on rate-limit and 5xx responses. Run
   `gh auth status` first; mining a private repo needs a token with `repo` scope.
-- **Empty corpus** — check the repo really has reviews in the window. Some teams review in Slack, and
-  then there is no corpus to mine; say that plainly instead of manufacturing rules.
-- **"Provider did not return parseable JSON"** — that batch is cached as failed. Retry it with
-  `--force --only <batch>`, or a stronger model.
-- **Everything lands in one theme** — the corpus is dominated by one concern (common in infra repos),
-  or the window is too narrow to show variety.
+- **Empty corpus.** Check the repo has reviews in the window at all. Some teams review in Slack, which
+  leaves no corpus to mine. Say that plainly instead of manufacturing rules.
+- **"Provider did not return parseable JSON".** That batch caches as failed. Retry it with
+  `--force --only <batch>`, or reach for a stronger model.
+- **Everything lands in one theme.** One concern dominates the corpus, common in infra repos, or the
+  window is too narrow to show variety.

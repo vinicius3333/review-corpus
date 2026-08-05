@@ -58,7 +58,7 @@ export async function graphql({ query, variables = {}, attempts = 5 }) {
       lastError = error;
       if (!(error instanceof GhError) || !error.retryable || attempt === attempts) throw error;
       const backoffSeconds = 2 ** attempt * 5;
-      process.stderr.write(`  retry ${attempt}/${attempts - 1} in ${backoffSeconds}s — ${error.message}\n`);
+      process.stderr.write(`  retry ${attempt}/${attempts - 1} in ${backoffSeconds}s: ${error.message}\n`);
       await new Promise((resolve) => setTimeout(resolve, backoffSeconds * 1000));
     }
   }

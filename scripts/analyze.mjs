@@ -31,7 +31,7 @@ Options:
   --exclude <logins>    Comma-separated logins to drop (on top of bot detection)
 
 Writes two batch families for the LLM stage:
-  batches/chunks/*.json   every candidate, taxonomy-free — the model names the themes
+  batches/chunks/*.json   every candidate, taxonomy-free: the model names the themes
   batches/themes/*.json   candidates pre-sharded by the regex taxonomy`;
 
 const values = parseCliArgs({
@@ -349,7 +349,7 @@ function table(header, rows) {
 }
 
 const markdown = [
-  `# Review corpus — ${owner}/${name}`,
+  `# Review corpus: ${owner}/${name}`,
   '',
   `PRs created since **${summary.window.since ?? 'n/a'}**, mined ${summary.window.minedAt ?? 'n/a'}.`,
   '',
@@ -383,7 +383,7 @@ const markdown = [
       theme.severity,
       formatInteger(theme.mentions),
       formatInteger(theme.prs),
-      theme.reviewers.length ? theme.reviewers.map((login) => `\`${login}\``).join(' ') : '—',
+      theme.reviewers.length ? theme.reviewers.map((login) => `\`${login}\``).join(' ') : '-',
       `\`report/batches/themes/${theme.id}.json\``,
     ]),
   ),

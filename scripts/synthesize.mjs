@@ -206,7 +206,7 @@ const batchResults = await mapWithLimit(batchFiles, concurrency, async (file) =>
     process.stderr.write(`  ${batchId}: ${result.rules.length} rules in ${Math.round((Date.now() - started) / 1000)}s\n`);
     return result;
   } catch (error) {
-    process.stderr.write(`  ${batchId}: FAILED — ${error.message}\n`);
+    process.stderr.write(`  ${batchId}: FAILED: ${error.message}\n`);
     return { batch: batchId, rules: [], tensions: [], error: error.message };
   }
 });
@@ -304,7 +304,7 @@ if (values['no-merge'] || extracted.length === 0) {
     groups = groups.filter((group) => group.members.length > 0);
     if (orphans.length > 0) process.stderr.write(`  ${orphans.length} rule(s) kept unmerged\n`);
   } catch (error) {
-    process.stderr.write(`  merge FAILED — ${error.message}\n  falling back to unmerged rules\n`);
+    process.stderr.write(`  merge FAILED: ${error.message}\n  falling back to unmerged rules\n`);
     groups = extracted.map((rule) =>
       buildGroup({
         rule: rule.rule,
@@ -393,7 +393,7 @@ const markdown = [
   ),
   report.tensions.length ? '## Tensions' : '',
   report.tensions.length ? '' : '',
-  ...report.tensions.map((tension) => `- ${tension.about} — ${(tension.positions ?? []).join(' vs ')}`),
+  ...report.tensions.map((tension) => `- ${tension.about}: ${(tension.positions ?? []).join(' vs ')}`),
   '',
 ].join('\n');
 
@@ -408,7 +408,7 @@ process.stdout.write(
     ...SEVERITY_ORDER.map((severity) => `  ${severity.padEnd(11)} ${formatInteger(severityCounts.get(severity) ?? 0)}`),
     `\n  ${resolve(paths.report, 'rules.md')}`,
     `  ${resolve(paths.report, 'rules.json')}`,
-    failures.length ? `\n${failures.length} batch(es) failed — rerun with --only ${failures.map((b) => b.batch).join(',')}` : '',
+    failures.length ? `\n${failures.length} batch(es) failed, rerun with --only ${failures.map((b) => b.batch).join(',')}` : '',
     `\nNext: node scripts/verify.mjs --repo ${owner}/${name} --annotate`,
   ]
     .filter(Boolean)

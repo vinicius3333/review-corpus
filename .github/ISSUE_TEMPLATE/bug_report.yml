@@ -5,8 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        For rules that are wrong rather than scripts that are broken, use **Mined rule quality** instead.
-        Never paste corpus dumps — a few lines that show the problem is enough.
+        Use **Mined rule quality** for wrong rules. This template is for broken scripts.
+        Paste no corpus dumps: a few lines that show the problem are enough.
 
   - type: input
     id: stage

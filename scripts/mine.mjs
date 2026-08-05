@@ -111,7 +111,7 @@ function keepPr(pr) {
 }
 
 await assertGhReady();
-process.stdout.write(`Mining ${owner}/${name} — PRs created since ${since}, cap ${formatInteger(maxPrs)}\n`);
+process.stdout.write(`Mining ${owner}/${name}: PRs created since ${since}, cap ${formatInteger(maxPrs)}\n`);
 
 let cursor = previous?.cursor ?? null;
 let reachedSince = false;
