@@ -22,10 +22,10 @@ verify.mjs     rules   →  pass/fail per quote against raw/
 | `--data-dir path` | corpus root (default `data`) |
 
 One GraphQL call per page pulls reviews, review threads, and PR-thread comments together. The script
-detects bots by login shape and account type, counts them, and keeps them out of the human totals.
+spots bots by login shape and account type, counts them, and keeps them out of the human totals.
 
 `PRs with truncated pages` in the output means a PR carried more reviews or threads than one page holds.
-A handful is noise. Many of them, and you are mining a repo with enormous threads: lower `--page-size`
+A handful is noise. Many of them and you are mining a repo with enormous threads, so lower `--page-size`
 and raise the inner page sizes in the query.
 
 ## analyze.mjs
@@ -38,10 +38,10 @@ and raise the inner page sizes in the query.
 | `--min-score n` | minimum quote score to keep a comment (default 3) |
 | `--exclude logins` | drop specific logins on top of bot detection |
 
-The script scores each comment for whether it carries a rule at all: prescriptive phrasing, imperative
-openings, questions, named symbols, suggestion blocks, sane length. It counts acknowledgements ("done",
-"lgtm", emoji) and drops them. Selection then round-robins across authors, so one prolific reviewer
-cannot crowd out the rest of the team.
+Scoring asks one question of each comment: does it carry a rule at all? Prescriptive phrasing, imperative
+openings, questions, named symbols and suggestion blocks all raise the score. Acknowledgements ("done",
+"lgtm", emoji) get counted and dropped. Selection then round-robins across authors, so one prolific
+reviewer cannot crowd out the rest of the team.
 
 Two batch families come out, both carrying the same stable comment ids:
 
@@ -66,15 +66,15 @@ nothing, because the model handles classification.
 | `--dry-run` | write prompts to `report/prompts/` and stop |
 
 Pass 1 extracts rules per batch, in parallel, and caches each result, so retrying a failed batch is
-cheap. Pass 2 clusters rules across batches by moving **ids only**: the merge model never retypes a
-quote, so it cannot corrupt one. Any rule the merge forgets survives as its own group, and nothing drops
+cheap. Pass 2 clusters rules across batches by moving **ids only**. The merge model never retypes a
+quote, so it cannot corrupt one, and any rule it forgets survives as its own group. Nothing drops
 silently.
 
 `--provider command` runs `REVIEW_PROVIDER_CMD` as a shell command with the prompt on stdin and the
 answer on stdout, which covers any other CLI.
 
-Rough cost signal: a 40-comment batch takes 2 to 4 minutes on a mid-tier model. The prompts are large
-but they are inputs only. Use `--dry-run` to read one before spending on a full run.
+Rough cost signal: a 40-comment batch takes 2 to 4 minutes on a mid-tier model. The prompts run large,
+though they are inputs only. Use `--dry-run` to read one before you spend on a full run.
 
 ## verify.mjs
 
@@ -95,10 +95,10 @@ case each fragment must appear, in order. Statuses:
 ## When something breaks
 
 - **`gh` errors and rate limits.** `graphql()` retries with backoff on rate-limit and 5xx responses. Run
-  `gh auth status` first; mining a private repo needs a token with `repo` scope.
+  `gh auth status` first. Mining a private repo needs a token with `repo` scope.
 - **Empty corpus.** Check the repo has reviews in the window at all. Some teams review in Slack, which
-  leaves no corpus to mine. Say that plainly instead of manufacturing rules.
-- **"Provider did not return parseable JSON".** That batch caches as failed. Retry it with
+  leaves nothing to mine, and saying so beats manufacturing rules.
+- **"Provider did not return parseable JSON".** That batch caches as failed. Retry with
   `--force --only <batch>`, or reach for a stronger model.
 - **Everything lands in one theme.** One concern dominates the corpus, common in infra repos, or the
   window is too narrow to show variety.

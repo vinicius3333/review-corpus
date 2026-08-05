@@ -12,9 +12,9 @@ gh auth status          # read access to whatever repo you mine
 node --version          # 22 or newer
 ```
 
-No `npm install`. The scripts carry **zero dependencies**, and that is a design constraint: the only
-requirements are Node, `gh`, and one agent CLI. A pull request adding a runtime dependency needs to argue
-for it in the description.
+No `npm install`. The scripts carry **zero dependencies**, by design: Node, `gh`, and one agent CLI are
+the whole toolchain. A pull request that adds a runtime dependency needs to argue for it in the
+description.
 
 ## Run the pipeline before changing it
 
@@ -41,8 +41,7 @@ spending a model call.
 ## Never commit a corpus
 
 `data/` is gitignored and stays that way. It holds real people's review comments pulled from their
-repositories. Keep it local. To show a problem in an issue, quote the few lines that demonstrate it
-rather than attaching a dump.
+repositories. Keep it local. To show a problem in an issue, quote the few lines that demonstrate it.
 
 ## What good changes look like
 
@@ -56,14 +55,14 @@ node scripts/verify.mjs --repo <repo>   # quotes checked / verified / rules full
 A change that raises rule count while lowering the verified ratio is a regression.
 
 **Provider adapters** go in `scripts/lib/provider.mjs`. An adapter takes a prompt on stdin and returns
-the model's final text, nothing more. Adapters must not need an API key of their own; they drive a CLI
-the contributor has already authenticated.
+the model's final text, nothing more. It must not need an API key of its own; it drives a CLI the
+contributor has already authenticated.
 
-**The taxonomy** (`config/themes.json`) welcomes new themes and patterns. Keep patterns stack-agnostic
-where you can, and remember the default mode ignores the taxonomy: a new theme helps `--mode themes` and
-the hint vocabulary, not the main path.
+**The taxonomy** (`config/themes.json`) welcomes new themes and patterns. Keep the patterns
+stack-agnostic where you can. Remember that the default mode ignores the taxonomy, so a new theme helps
+`--mode themes` and the hint vocabulary.
 
-**The skill** (`skill/`) is prose the agent executes. Keep the steps ordered, keep each step's completion
+**The skill** (`skill/`) is prose the agent executes. Keep the steps ordered, keep each completion
 criterion checkable, and push reference material into `skill/references/` instead of growing `SKILL.md`.
 
 ## Style
