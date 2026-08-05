@@ -8,7 +8,7 @@ the output. One or two sentences. -->
 <!-- Commands you ran. Real runs, not intentions. -->
 
 ```
-node --check scripts/<file>.mjs
+npm test
 node scripts/<stage>.mjs --repo <owner>/<name> ...
 ```
 

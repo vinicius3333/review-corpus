@@ -8,6 +8,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
     "mine": "node scripts/mine.mjs",
     "analyze": "node scripts/analyze.mjs",
     "synthesize": "node scripts/synthesize.mjs",

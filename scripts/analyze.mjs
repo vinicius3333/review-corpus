@@ -122,6 +122,7 @@ const botFindings = [];
 
 let humanFeedback = 0;
 let acknowledgements = 0;
+let shortComments = 0;
 
 const reviewBodies = reviews
   .filter((review) => isHuman(review) && stripNoise(review.body).length > 0)
@@ -133,11 +134,17 @@ for (const record of [...comments, ...reviewBodies]) {
     if (prose.length >= 40) botFindings.push({ ...record, prose });
     continue;
   }
-  if (!isHuman(record) || record.isSelf) continue;
-  if (prose.length < 10) continue;
+  if (!isHuman(record) || record.isSelf || prose.length === 0) continue;
   humanFeedback += 1;
+  // Acknowledgements are checked before length, since most of them ("lgtm", "done") are shorter
+  // than the floor. A short comment that is not an acknowledgement ("Why?") is real feedback,
+  // counted separately rather than silently folded in.
   if (isAcknowledgement(prose)) {
     acknowledgements += 1;
+    continue;
+  }
+  if (prose.length < 10) {
+    shortComments += 1;
     continue;
   }
 
@@ -323,7 +330,8 @@ const summary = {
     reviews: reviews.filter(isHuman).length,
     humanFeedbackItems: humanFeedback,
     acknowledgements,
-    substantiveFeedback: humanFeedback - acknowledgements,
+    shortComments,
+    substantiveFeedback: humanFeedback - acknowledgements - shortComments,
     botComments: comments.filter((comment) => comment.isBot).length,
   },
   reviewers: reviewerRows,
@@ -355,7 +363,9 @@ const markdown = [
   '',
   `- ${formatInteger(summary.totals.prs)} pull requests, ${formatInteger(summary.totals.prsWithChangesRequested)} of them drew CHANGES_REQUESTED`,
   `- ${formatInteger(summary.totals.reviews)} human reviews`,
-  `- ${formatInteger(summary.totals.substantiveFeedback)} substantive human comments (${formatInteger(summary.totals.acknowledgements)} acknowledgements dropped)`,
+  `- ${formatInteger(summary.totals.substantiveFeedback)} substantive human comments ` +
+    `(${formatInteger(summary.totals.acknowledgements)} acknowledgements and ` +
+    `${formatInteger(summary.totals.shortComments)} one-word comments dropped)`,
   `- ${formatInteger(summary.totals.botComments)} bot comments, kept separate`,
   '',
   '## Who reviews',

@@ -168,7 +168,13 @@ Rules to consolidate (${compact.length}):
 ${JSON.stringify(compact, null, 1)}`;
 }
 
-const provider = getProvider(values.provider);
+let provider;
+try {
+  provider = getProvider(values.provider);
+} catch (error) {
+  process.stderr.write(`${error.message}\n`);
+  process.exit(2);
+}
 const model = values.model ?? provider.defaultModel;
 const concurrency = Math.max(1, Number.parseInt(values.concurrency, 10) || 3);
 

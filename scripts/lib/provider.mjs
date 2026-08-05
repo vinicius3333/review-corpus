@@ -11,12 +11,41 @@ const execFileAsync = promisify(execFile);
 
 const RUN_OPTIONS = { maxBuffer: 64 * 1024 * 1024, timeout: 15 * 60 * 1000 };
 
-async function run(command, args, prompt) {
-  const child = execFileAsync(command, args, RUN_OPTIONS);
-  child.child.stdin.end(prompt);
-  const { stdout } = await child;
-  return stdout;
+const INSTALL_HINT = {
+  claude: 'Install Claude Code: https://claude.com/claude-code',
+  codex: 'Install the Codex CLI: https://developers.openai.com/codex/cli',
+};
+
+export class ProviderError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'ProviderError';
+  }
 }
+
+export async function runCli(command, args, prompt) {
+  const child = execFileAsync(command, args, RUN_OPTIONS);
+  // A command that never starts leaves nobody reading stdin; swallow the write error so the
+  // spawn failure below is what surfaces.
+  child.child.stdin.on('error', () => {});
+  child.child.stdin.end(prompt);
+  try {
+    const { stdout } = await child;
+    return stdout;
+  } catch (error) {
+    if (error.code === 'ENOENT') {
+      const hint = INSTALL_HINT[command] ?? 'Install it, or use --provider command with REVIEW_PROVIDER_CMD.';
+      throw new ProviderError(`${command} is not on your PATH. ${hint}`);
+    }
+    if (error.killed || error.signal) {
+      throw new ProviderError(`${command} was killed after ${RUN_OPTIONS.timeout / 60000} minutes.`);
+    }
+    const detail = String(error.stderr || error.message || '').trim().split('\n')[0];
+    throw new ProviderError(`${command} failed: ${detail || 'unknown error'}`);
+  }
+}
+
+const run = runCli;
 
 export const PROVIDERS = {
   claude: {
@@ -47,7 +76,9 @@ export const PROVIDERS = {
     defaultModel: null,
     async complete({ prompt }) {
       const template = process.env.REVIEW_PROVIDER_CMD;
-      if (!template) throw new Error('--provider command requires REVIEW_PROVIDER_CMD (a shell command reading stdin).');
+      if (!template) {
+        throw new ProviderError('--provider command requires REVIEW_PROVIDER_CMD (a shell command reading stdin).');
+      }
       return run('/bin/sh', ['-c', template], prompt);
     },
   },
@@ -56,7 +87,7 @@ export const PROVIDERS = {
 export function getProvider(name) {
   const provider = PROVIDERS[name];
   if (!provider) {
-    throw new Error(`Unknown provider "${name}". Available: ${Object.keys(PROVIDERS).join(', ')}.`);
+    throw new ProviderError(`Unknown provider "${name}". Available: ${Object.keys(PROVIDERS).join(', ')}.`);
   }
   return provider;
 }

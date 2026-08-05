@@ -5,7 +5,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { corpusPaths, formatInteger, parseCliArgs, splitRepo } from './lib/cli.mjs';
-import { stripNoise } from './lib/text.mjs';
+import { quoteMatches } from './lib/quotes.mjs';
 
 const USAGE = `Usage: node scripts/verify.mjs --repo owner/name [options]
 
@@ -41,13 +41,6 @@ function readJsonl(file) {
     .map((line) => JSON.parse(line));
 }
 
-const normalize = (text) =>
-  stripNoise(text)
-    .toLowerCase()
-    .replace(/[“”„‟"']/g, '')
-    .replace(/[\s ]+/g, ' ')
-    .trim();
-
 const corpus = [...readJsonl(paths.comments), ...readJsonl(paths.reviews)];
 const byUrl = new Map();
 const byPrAuthor = new Map();
@@ -58,39 +51,15 @@ for (const record of corpus) {
   byPrAuthor.get(key).push(record);
 }
 
-function quoteMatches(quote, record) {
-  const needle = normalize(quote).replace(/\s*(…|\.\.\.)$/, '');
-  if (needle.length < 8) return false;
-  const haystack = normalize(record.body);
-  if (haystack.includes(needle)) return true;
-
-  // Quotes may elide with an ellipsis: every fragment must appear, in order.
-  const fragments = needle.split(/…|\.\.\./).map((part) => part.trim()).filter((part) => part.length >= 15);
-  if (fragments.length > 1) {
-    let cursor = 0;
-    const ordered = fragments.every((fragment) => {
-      const found = haystack.indexOf(fragment, cursor);
-      if (found === -1) return false;
-      cursor = found + fragment.length;
-      return true;
-    });
-    if (ordered) return true;
-  }
-
-  // Long quotes can be stitched across formatting; accept a prefix match on the first clause.
-  const head = needle.slice(0, Math.max(30, Math.floor(needle.length * 0.6)));
-  return head.length >= 30 && haystack.includes(head);
-}
-
 function verifyEvidence(item) {
   const direct = item.url ? byUrl.get(item.url) : null;
   if (direct) {
-    if (quoteMatches(item.quote, direct)) return { status: 'verified', via: 'url' };
+    if (quoteMatches(item.quote, direct.body)) return { status: 'verified', via: 'url' };
     return { status: 'quote-mismatch', via: 'url' };
   }
   const candidates = byPrAuthor.get(`${item.pr}:${item.author}`) ?? [];
   if (candidates.length === 0) return { status: 'no-such-comment', via: 'pr+author' };
-  if (candidates.some((record) => quoteMatches(item.quote, record))) return { status: 'verified', via: 'pr+author' };
+  if (candidates.some((record) => quoteMatches(item.quote, record.body))) return { status: 'verified', via: 'pr+author' };
   return { status: 'quote-mismatch', via: 'pr+author' };
 }
 

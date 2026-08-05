@@ -1,0 +1,15 @@
+{
+  "repo": "example-org/example-app",
+  "since": "2026-01-01",
+  "stateFilter": "all",
+  "cursor": "synthetic",
+  "done": true,
+  "minedAt": "2026-02-10T00:00:00Z",
+  "prs": 4,
+  "reviews": 8,
+  "humanInline": 10,
+  "humanConversation": 2,
+  "botComments": 2,
+  "changesRequested": 2,
+  "truncated": 0
+}

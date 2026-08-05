@@ -16,6 +16,21 @@ No `npm install`. The scripts carry **zero dependencies**, by design: Node, `gh`
 the whole toolchain. A pull request that adds a runtime dependency needs to argue for it in the
 description.
 
+## Tests
+
+```bash
+npm test        # node --test, no network, no model calls
+```
+
+Unit tests cover the pure parts: comment scoring, acknowledgement detection, quote matching, theme
+loading, JSON extraction, the concurrency helper. `test/pipeline.test.mjs` runs `analyze.mjs` and
+`verify.mjs` over the synthetic corpus in `fixtures/` and asserts the citation gate rejects
+`fixtures/rules.poisoned.json`, which holds a smoothed quote, a citation to a PR that does not exist, and
+a rule with no evidence.
+
+That last test is the one to keep alive. Loosen the matcher too far and it goes red, which is the whole
+point of having it.
+
 ## Run the pipeline before changing it
 
 ```bash
@@ -36,6 +51,8 @@ spending a model call.
 | `scripts/lib/` | `gh` wrapper, CLI parsing, text scoring, theme matching, provider adapters |
 | `config/themes.json` | keyword taxonomy, a hint for the model and never the source of truth |
 | `skill/` | the agent skill that runs the pipeline and authors the output skill |
+| `fixtures/` | synthetic corpus and rule files the tests run against |
+| `test/` | `node:test` suites, unit plus one end-to-end over the fixtures |
 | `data/` | mined corpora. Never committed. See below. |
 
 ## Never commit a corpus
@@ -76,8 +93,8 @@ criterion checkable, and push reference material into `skill/references/` instea
 ## Pull requests
 
 - One concern per pull request.
-- Say what you ran. `node --check` on every touched script, plus a real pipeline run on a public repo
-  when you change mining, scoring, prompts, or verification.
+- Say what you ran. `npm test` always, plus a real pipeline run on a public repo when you change mining,
+  scoring, prompts, or verification.
 - Include the verification numbers whenever output quality could move.
 - No AI attribution lines in commits or descriptions.
 

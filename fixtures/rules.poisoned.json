@@ -1,0 +1,73 @@
+{
+  "repo": "example-org/example-app",
+  "mode": "chunks",
+  "provider": "fixture",
+  "model": null,
+  "synthesizedAt": "2026-02-10T00:00:00Z",
+  "ruleCount": 3,
+  "themeOrder": ["Authorization and tenant scoping", "Tests", "Naming"],
+  "failures": [],
+  "themes": [
+    {
+      "theme": "Authorization and tenant scoping",
+      "rules": [
+        {
+          "rule": "Scope every query by `tenantId` and reject requests from network admins.",
+          "theme": "Authorization and tenant scoping",
+          "severity": "blocking",
+          "rationale": "Smoothed wording: the reviewer never asked to reject network admins.",
+          "mentions": 1,
+          "confidence": "low",
+          "members": ["chunk-001#1"],
+          "evidence": [
+            {
+              "id": "c0001",
+              "pr": 11,
+              "author": "brooke-r",
+              "url": "https://github.com/example-org/example-app/pull/11#discussion_r1001",
+              "quote": "Scope this query by `tenantId` and reject any request coming from a network admin account."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "theme": "Tests",
+      "rules": [
+        {
+          "rule": "Add a regression test for every bug fix.",
+          "theme": "Tests",
+          "severity": "should-fix",
+          "rationale": "Cites a pull request that does not exist in the corpus.",
+          "mentions": 1,
+          "confidence": "low",
+          "members": ["chunk-001#4"],
+          "evidence": [
+            {
+              "id": "c9999",
+              "pr": 99,
+              "author": "carlos-qa",
+              "url": "https://github.com/example-org/example-app/pull/99#discussion_r9999",
+              "quote": "Every bug fix needs a regression test before it can merge."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "theme": "Naming",
+      "rules": [
+        {
+          "rule": "Name variables after what they hold.",
+          "theme": "Naming",
+          "severity": "nit",
+          "rationale": "No evidence at all.",
+          "mentions": 0,
+          "confidence": "low",
+          "members": [],
+          "evidence": []
+        }
+      ]
+    }
+  ]
+}

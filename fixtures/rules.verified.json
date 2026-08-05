@@ -1,0 +1,90 @@
+{
+  "repo": "example-org/example-app",
+  "mode": "chunks",
+  "provider": "fixture",
+  "model": null,
+  "synthesizedAt": "2026-02-10T00:00:00Z",
+  "ruleCount": 3,
+  "themeOrder": ["Authorization and tenant scoping", "Reuse what already exists", "Query cost"],
+  "failures": [],
+  "themes": [
+    {
+      "theme": "Authorization and tenant scoping",
+      "rules": [
+        {
+          "rule": "Scope every query by `tenantId` in the first match stage.",
+          "theme": "Authorization and tenant scoping",
+          "severity": "blocking",
+          "rationale": "An unscoped query lets a network admin read every account.",
+          "detect": "rg \"\\.aggregate\\(|find\\(\" and check the first stage filters by tenantId",
+          "symbols": ["buildTenantFilter"],
+          "mentions": 1,
+          "reviewers": ["brooke-r"],
+          "confidence": "low",
+          "members": ["chunk-001#1"],
+          "evidence": [
+            {
+              "id": "c0001",
+              "pr": 11,
+              "author": "brooke-r",
+              "url": "https://github.com/example-org/example-app/pull/11#discussion_r1001",
+              "quote": "Scope this query by `tenantId` in the first match stage, otherwise a network admin sees every account."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "theme": "Reuse what already exists",
+      "rules": [
+        {
+          "rule": "Reuse `buildTenantFilter` instead of hand-rolling a selector.",
+          "theme": "Reuse what already exists",
+          "severity": "should-fix",
+          "rationale": "Two selectors drift apart the moment one is fixed.",
+          "detect": "rg \"\\$in\" for hand-built tenant selectors",
+          "symbols": ["buildTenantFilter"],
+          "mentions": 1,
+          "reviewers": ["brooke-r"],
+          "confidence": "low",
+          "members": ["chunk-001#2"],
+          "evidence": [
+            {
+              "id": "c0002",
+              "pr": 11,
+              "author": "brooke-r",
+              "url": "https://github.com/example-org/example-app/pull/11#discussion_r1002",
+              "quote": "We already have `buildTenantFilter` for this… Please reuse it instead of hand-rolling"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "theme": "Query cost",
+      "rules": [
+        {
+          "rule": "Replace per-document lookups with one aggregation, and project only the fields you read.",
+          "theme": "Query cost",
+          "severity": "blocking",
+          "rationale": "The loop issues one query per document and returns fields nobody reads.",
+          "detect": "Look for a query inside a loop, or a fetch with no projection.",
+          "symbols": [],
+          "mentions": 1,
+          "reviewers": ["alice-dev"],
+          "confidence": "low",
+          "members": ["chunk-001#3"],
+          "evidence": [
+            {
+              "id": "c0006",
+              "pr": 12,
+              "author": "alice-dev",
+              "url": "https://github.com/example-org/example-app/pull/12#discussion_r1006",
+              "quote": "This is an N+1 query. Use one aggregation, or at least project only `_id`"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
