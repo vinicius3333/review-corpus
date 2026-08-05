@@ -1,0 +1,449 @@
+{
+  "$comment": "Default review-theme taxonomy. Each theme is matched case-insensitively against comment prose. Copy this file, edit it for your stack, and pass it with --themes. Order does not matter: ranking comes from the corpus, not from this file.",
+  "themes": [
+    {
+      "id": "authorization-and-tenancy",
+      "label": "Authorization, roles, and tenant scoping",
+      "severity": "blocking",
+      "patterns": [
+        "permission",
+        "authoriz",
+        "authenticat",
+        "\\brole\\b",
+        "\\bacl\\b",
+        "admin",
+        "logged (in )?user",
+        "any user",
+        "tenant",
+        "multi-?tenan",
+        "\\borg(anization)?[ _-]?id\\b",
+        "account[ _-]?id\\b",
+        "scoped? (to|by)",
+        "leak",
+        "expos(e|ing|ure)",
+        "vulnerab",
+        "csrf",
+        "\\bxss\\b",
+        "sql injection",
+        "sanitiz",
+        "signed url",
+        "fail closed"
+      ]
+    },
+    {
+      "id": "input-validation",
+      "label": "Input validation and boundaries",
+      "severity": "blocking",
+      "patterns": [
+        "validat(e|ion|ing)",
+        "\\bschema\\b",
+        "\\bzod\\b",
+        "check\\(",
+        "assert",
+        "guard",
+        "nullable",
+        "null check",
+        "optional chain",
+        "trust(ing)? the (client|input|payload)",
+        "client[- ]supplied",
+        "is zero a valid",
+        "empty (string|array|value)",
+        "edge case"
+      ]
+    },
+    {
+      "id": "reuse-existing",
+      "label": "Reuse what already exists",
+      "severity": "should-fix",
+      "patterns": [
+        "already (exists|have|there|handles|does)",
+        "we have (a|an|this)",
+        "there is already",
+        "duplicat",
+        "\\bdry\\b",
+        "same (function|logic|code|query|component|type) ",
+        "recreat",
+        "reimplement",
+        "re-?invent",
+        "copy[- ]?past",
+        "extract (it|this|a|the)? ?(helper|function|util)",
+        "reuse"
+      ]
+    },
+    {
+      "id": "justify-new-thing",
+      "label": "Does this need to exist?",
+      "severity": "should-fix",
+      "patterns": [
+        "do we (really )?need",
+        "is (this|it) (really )?needed",
+        "why (are you |did you )?(creat|add|introduc)",
+        "why a new",
+        "does this need to (exist|be)",
+        "\\bwhy\\?",
+        "what('s| is) the point",
+        "over[- ]?engineer",
+        "yagni",
+        "unnecessary",
+        "seems? overkill",
+        "dead code",
+        "not used anywhere"
+      ]
+    },
+    {
+      "id": "query-cost",
+      "label": "Query cost, N+1, pagination, memory",
+      "severity": "blocking",
+      "patterns": [
+        "n\\+1",
+        "n \\+ 1",
+        "\\bindex(es|ed)?\\b",
+        "full (table )?scan",
+        "into memory",
+        "\\bcursor\\b",
+        "stream(ing)?\\b",
+        "paginat",
+        "\\blimit\\b",
+        "batch",
+        "select \\*",
+        "project(ion|ed)?\\b",
+        "only the fields",
+        "fetch(ing)? all",
+        "load(ing)? (all|everything)",
+        "\\bo\\(n",
+        "performance",
+        "slow query",
+        "bottleneck",
+        "cache",
+        "\\bquery\\b.*\\b(cost|heav)"
+      ]
+    },
+    {
+      "id": "async-and-concurrency",
+      "label": "Async, concurrency, and race conditions",
+      "severity": "blocking",
+      "patterns": [
+        "\\bawait\\b",
+        "\\basync\\b",
+        "promise\\.all",
+        "race condition",
+        "\\bdeadlock\\b",
+        "sequential(ly)?",
+        "in parallel",
+        "floating promise",
+        "fire[- ]and[- ]forget",
+        "not awaited",
+        "transaction",
+        "idempoten",
+        "retry",
+        "backoff",
+        "\\bdebounce\\b",
+        "\\bthrottle\\b",
+        "cleanup (function|flag)",
+        "memory leak",
+        "abort(controller|signal)?"
+      ]
+    },
+    {
+      "id": "error-handling",
+      "label": "Error handling and observability",
+      "severity": "blocking",
+      "patterns": [
+        "empty catch",
+        "swallow",
+        "silently",
+        "catch block",
+        "\\bthrow(s|ing)?\\b",
+        "error handling",
+        "rethrow",
+        "sentry",
+        "captureexception",
+        "log(ging|ger)?\\b",
+        "console\\.(log|error)",
+        "observab",
+        "monitor",
+        "alert",
+        "stack trace",
+        "user[- ]facing error",
+        "toast"
+      ]
+    },
+    {
+      "id": "types-and-constants",
+      "label": "Types, enums, and magic values",
+      "severity": "should-fix",
+      "patterns": [
+        "\\benum\\b",
+        "\\bconst(ant)?s?\\b",
+        "magic (number|string|value)",
+        "hardcod",
+        "hard[- ]coded",
+        "free text",
+        "string literal",
+        "\\bas any\\b",
+        "\\bany\\b type",
+        "type safe",
+        "\\bunion type\\b",
+        "\\binterface\\b",
+        "\\bgeneric(s)?\\b",
+        "shared type",
+        "\\brecord<"
+      ]
+    },
+    {
+      "id": "control-flow",
+      "label": "Control flow and readability",
+      "severity": "nit",
+      "patterns": [
+        "nested (if|ternar)",
+        "ternar",
+        "early return",
+        "\\belse\\b",
+        "if[- ]chain",
+        "switch (statement|case)",
+        "use an object",
+        "\\bmap\\b instead",
+        "lookup (table|map)",
+        "too (long|complex|nested)",
+        "hard to (read|follow)",
+        "cyclomatic",
+        "simplif",
+        "extract (a )?variable",
+        "invert (the )?condition"
+      ]
+    },
+    {
+      "id": "module-structure",
+      "label": "File placement and module boundaries",
+      "severity": "should-fix",
+      "patterns": [
+        "one (component|function|helper|method|class) per file",
+        "wrong (folder|directory|place|file)",
+        "should (live|be|go) in",
+        "move (this|it) to",
+        "\\bbarrel\\b",
+        "index\\.(ts|js)",
+        "circular (import|dependency)",
+        "folder (structure|organization)",
+        "file (name|structure)",
+        "colocat",
+        "\\bimport(s|ing)? (it|this|the) directly",
+        "wrong layer",
+        "belongs? (in|to)"
+      ]
+    },
+    {
+      "id": "naming",
+      "label": "Naming",
+      "severity": "nit",
+      "patterns": [
+        "\\bnam(e|ing|ed)\\b",
+        "\\brename\\b",
+        "misleading",
+        "doesn't (say|describe|match)",
+        "bad name",
+        "better name",
+        "shadow(ing|s|ed)?\\b",
+        "typo",
+        "plural",
+        "singular",
+        "abbreviat"
+      ]
+    },
+    {
+      "id": "tests",
+      "label": "Tests",
+      "severity": "should-fix",
+      "patterns": [
+        "\\btests?\\b",
+        "\\btesting\\b",
+        "unit test",
+        "integration test",
+        "\\be2e\\b",
+        "coverage",
+        "\\bspec\\b",
+        "\\bmock(ing|ed|s)?\\b",
+        "\\bstub\\b",
+        "\\bfixture",
+        "\\bflaky\\b",
+        "waitfortimeout",
+        "\\bsleep\\(",
+        "snapshot test",
+        "regression test"
+      ]
+    },
+    {
+      "id": "data-migrations",
+      "label": "Data migrations and schema change",
+      "severity": "blocking",
+      "patterns": [
+        "\\bmigration\\b",
+        "\\bbackfill\\b",
+        "\\bmigrate\\b",
+        "resumable",
+        "\\brollback\\b",
+        "down migration",
+        "in production",
+        "existing (data|records|rows|documents)",
+        "drop (the )?(column|table|index|field)",
+        "soft[- ]delete",
+        "\\bdata loss\\b",
+        "timezone",
+        "\\butc\\b"
+      ]
+    },
+    {
+      "id": "ui-and-design-system",
+      "label": "UI, styling, and design system",
+      "severity": "should-fix",
+      "patterns": [
+        "design system",
+        "\\bvariant\\b",
+        "\\btailwind\\b",
+        "classname",
+        "\\bcss\\b",
+        "\\bstyl(e|es|ing)\\b",
+        "hard[- ]?coded (width|height|size|px)",
+        "\\bpx\\b",
+        "\\brem\\b",
+        "responsive",
+        "mobile",
+        "smaller (devices|screens)",
+        "spacing",
+        "alignment",
+        "\\btheme\\b",
+        "dark mode",
+        "existing component",
+        "\\bfigma\\b",
+        "screenshot"
+      ]
+    },
+    {
+      "id": "accessibility-and-semantics",
+      "label": "Accessibility and semantic markup",
+      "severity": "should-fix",
+      "patterns": [
+        "accessib",
+        "\\ba11y\\b",
+        "\\baria",
+        "semantic (tag|html|element)",
+        "screen reader",
+        "keyboard (navigation|focus)",
+        "\\bfocus (ring|state)",
+        "alt text",
+        "\\blabel\\b.*\\binput\\b",
+        "contrast",
+        "\\btabindex\\b"
+      ]
+    },
+    {
+      "id": "copy-and-i18n",
+      "label": "User-facing copy, labels, and i18n",
+      "severity": "should-fix",
+      "patterns": [
+        "\\bi18n\\b",
+        "translat",
+        "\\blocali[sz]",
+        "user[- ]facing (text|copy|string)",
+        "\\bcopy\\b.*\\b(text|wording)",
+        "wording",
+        "\\blabel\\b",
+        "product name",
+        "\\bterminology\\b",
+        "we (don't|do not) call it",
+        "should be called"
+      ]
+    },
+    {
+      "id": "config-and-secrets",
+      "label": "Config, env vars, and secrets",
+      "severity": "blocking",
+      "patterns": [
+        "env(ironment)? (var|variable)",
+        "\\b\\.env\\b",
+        "\\bsecret",
+        "\\bapi key\\b",
+        "\\btoken\\b.*\\bcommit",
+        "hardcoded (url|host|endpoint|key)",
+        "feature flag",
+        "config(uration)? file",
+        "settings\\.json",
+        "per environment",
+        "staging",
+        "\\bdeploy(ment)?\\b"
+      ]
+    },
+    {
+      "id": "api-contract",
+      "label": "API contract and backward compatibility",
+      "severity": "blocking",
+      "patterns": [
+        "breaking change",
+        "backward(s)? compat",
+        "\\bversioning\\b",
+        "public api",
+        "\\bcontract\\b",
+        "consumers?\\b",
+        "existing clients",
+        "old (app|version|clients)",
+        "\\bdeprecat",
+        "response shape",
+        "status code"
+      ]
+    },
+    {
+      "id": "dependencies-and-bundle",
+      "label": "Dependencies and bundle size",
+      "severity": "should-fix",
+      "patterns": [
+        "\\bdependency\\b",
+        "\\bdependencies\\b",
+        "package\\.json",
+        "lock ?file",
+        "new (library|package|dep)",
+        "bundle size",
+        "tree[- ]shak",
+        "lazy load",
+        "dynamic import",
+        "\\bpolyfill\\b",
+        "do we need (this )?(library|package)"
+      ]
+    },
+    {
+      "id": "docs-and-comments",
+      "label": "Docs and code comments",
+      "severity": "nit",
+      "patterns": [
+        "\\bcomment(s|ing)?\\b",
+        "\\bdocs?\\b",
+        "\\breadme\\b",
+        "\\bjsdoc\\b",
+        "changelog",
+        "explain why",
+        "self[- ]document",
+        "outdated (doc|comment)",
+        "ai (slop|generated)"
+      ]
+    },
+    {
+      "id": "regression-scope",
+      "label": "Regression scope and product intent",
+      "severity": "question",
+      "patterns": [
+        "did you test",
+        "have you tested",
+        "break (another|other|existing)",
+        "other flows?",
+        "side effects?",
+        "impact",
+        "ask(ed)? product",
+        "is this (the )?expected",
+        "with product",
+        "\\bqa\\b",
+        "manually tested",
+        "video (showing|showcasing)",
+        "how (did|do) you test"
+      ]
+    }
+  ]
+}

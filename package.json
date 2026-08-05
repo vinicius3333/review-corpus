@@ -1,0 +1,23 @@
+{
+  "name": "review-corpus",
+  "version": "0.1.0",
+  "description": "Mine a repository's real pull-request review feedback into a quote-backed self-review skill.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "mine": "node scripts/mine.mjs",
+    "analyze": "node scripts/analyze.mjs",
+    "synthesize": "node scripts/synthesize.mjs",
+    "verify": "node scripts/verify.mjs"
+  },
+  "keywords": [
+    "code-review",
+    "github",
+    "pull-request",
+    "agent-skill",
+    "claude-code"
+  ]
+}
